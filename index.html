@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu vehículo como parte de pago</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cercano, claro, sin vueltas — una inmobiliaria que te acompaña.
+   IDEA: una ficha de tasación que se completa tocando, como un chat con opciones.
+   PICTURE: la pregunta grande y sus opciones como botones anchos; una casita y un auto en la portada.
+   COLOUR and TYPE: blanco, tinta casi negra, rojo PI moderado (#c8323c) como acento; Figtree.
+   LAYOUT: una columna de 520px máx, barra de progreso arriba, botón Siguiente fijo abajo. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141313);--ink:light-dark(#1b1a1a,#f2efee);--mut:light-dark(#6b6564,#a8a1a0);--line:light-dark(#e7e2e1,#2e2b2b);--card:light-dark(#faf7f6,#1d1b1b);--red:#c8323c;--redsoft:light-dark(#fbecec,#3a1d1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px max(5vw,16px) 10px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;justify-content:space-between;max-width:520px;margin:0 auto 10px;font-weight:800;letter-spacing:.2px}
+.brand b{color:var(--red)}.brand span{font-weight:400;color:var(--mut);font-size:14px}
+.bar{max-width:520px;margin:0 auto;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .3s ease}
+main{max-width:520px;margin:0 auto;padding:22px max(5vw,16px) 120px}
+.step{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sec{font-size:14px;font-weight:600;color:var(--red);margin:0 0 6px}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.08;margin:6px 0 12px;text-wrap:balance}
+h2{font-size:clamp(23px,5.6vw,30px);line-height:1.15;margin:0 0 8px;text-wrap:balance}
+.hint{color:var(--mut);font-size:15px;margin:0 0 18px}
+.hero{display:block;width:100%;height:auto;margin:6px 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.opt:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.opt .k{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);font-weight:800;font-size:14px;color:var(--mut)}
+.opt[aria-pressed=true]{border-color:var(--red);background:var(--redsoft)}
+.opt[aria-pressed=true] .k{background:var(--red);border-color:var(--red);color:#fff}
+input,textarea{width:100%;font:inherit;font-size:17px;padding:14px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.pre{display:flex;align-items:center;gap:8px}.pre span{font-weight:800;color:var(--mut)}
+.other{margin-top:10px}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom))}
+.foot .in{max-width:520px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;min-height:52px;border:0;border-radius:14px;font:inherit;font-weight:800;cursor:pointer;background:var(--red);color:#fff;text-decoration:none;display:grid;place-items:center;text-align:center;padding:0 14px}
+.btn.ghost{flex:0 0 auto;background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:600}
+.btn[aria-disabled=true]{opacity:.4;pointer-events:none}
+.sum{border:1px solid var(--line);border-radius:14px;padding:6px 14px;margin:6px 0 16px;background:var(--card)}
+.sum div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sum div:last-child{border:0}.sum dt{color:var(--mut)}.sum dd{margin:0;font-weight:600}
+.edit{background:none;border:0;color:var(--red);font:inherit;font-size:14px;font-weight:600;padding:0;cursor:pointer;text-decoration:underline}
+.note{background:var(--redsoft);border-radius:14px;padding:14px 16px;font-size:15px;margin:0 0 16px}
+.wa{font-size:13px;color:var(--mut);margin-top:10px;text-align:center}
+</style>
+<header class="top">
+  <div class="brand"><div><b>PI</b> Proyectos Inmobiliarios</div><span id="count">Inicio</span></div>
+  <div class="bar" role="progressbar" aria-label="Progreso" aria-valuemin="0" aria-valuemax="100"><i id="prog"></i></div>
+</header>
+<main id="app" aria-live="polite"></main>
+<div class="foot"><div class="in" id="foot"></div></div>
+
+<script>
+{
+const WA="59898066243";
+const KEY="pi-vehiculo-v1";
+const Q=[
+ {id:"nombre",sec:"Antes de empezar",t:"¿Cómo te llamás?",type:"text",ph:"Tu nombre"},
+ {id:"modelo",sec:"Sobre la casa",t:"¿Qué modelo te interesa?",opts:["1 dormitorio","2 dormitorios","Todavía no sé"]},
+ {id:"terreno",sec:"Sobre la casa",t:"¿Tenés terreno para instalarla?",opts:["Sí, propio","Sí, de un familiar","Todavía no"]},
+ {id:"zona",sec:"Sobre la casa",t:"¿En qué departamento y localidad iría?",type:"text",ph:"Ej.: Canelones, Pando"},
+ {id:"cuando",sec:"Sobre la casa",t:"¿Para cuándo la necesitás?",opts:["Lo antes posible","En 1 a 3 meses","En más de 3 meses"]},
+ {id:"tipo",sec:"Sobre tu vehículo",t:"¿Qué tipo de vehículo es?",opts:["Auto","Camioneta o utilitario","Moto","Otro"],other:"Otro"},
+ {id:"modeloV",sec:"Sobre tu vehículo",t:"Marca, modelo y año",type:"text",ph:"Ej.: Volkswagen Gol 2018"},
+ {id:"km",sec:"Sobre tu vehículo",t:"¿Cuántos kilómetros tiene?",opts:["Menos de 50.000","Entre 50.000 y 100.000","Entre 100.000 y 150.000","Más de 150.000"]},
+ {id:"estado",sec:"Sobre tu vehículo",t:"¿Cómo está?",opts:["Muy bien, sin detalles","Bien, con detalles menores","Necesita arreglos"]},
+ {id:"titular",sec:"Sobre tu vehículo",t:"¿Está a tu nombre?",opts:["Sí","No, de un familiar","No"]},
+ {id:"deudas",sec:"Sobre tu vehículo",t:"¿Tiene deudas de patente o multas?",opts:["No, está al día","Sí","No sé"]},
+ {id:"prenda",sec:"Sobre tu vehículo",t:"¿Está prendado o tiene un préstamo?",opts:["No","Sí"]},
+ {id:"valor",sec:"Sobre tu vehículo",t:"¿Cuánto creés que vale?",hint:"Es solo una referencia. Si no sabés, dejalo vacío.",type:"usd",optional:true},
+ {id:"pago",sec:"Sobre el pago",t:"Si el vehículo no cubre todo, ¿cómo pagarías la diferencia?",opts:["Contado","Préstamo bancario","Financiación","Todavía no sé"]},
+ {id:"extra",sec:"Para terminar",t:"¿Algo más que quieras contarnos?",type:"area",ph:"Opcional",optional:true}
+];
+let s={i:-1,a:{}};
+try{const r=localStorage.getItem(KEY);if(r){const p=JSON.parse(r);if(p&&p.a)s=p}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const app=document.getElementById("app"),foot=document.getElementById("foot"),prog=document.getElementById("prog"),count=document.getElementById("count");
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const answered=q=>{const v=s.a[q.id];if(q.optional)return true;if(!v)return false;if(q.other&&v===q.other)return !!(s.a[q.id+"_o"]||"").trim();return String(v).trim().length>0};
+const label=q=>{let v=s.a[q.id]||"";if(q.other&&v===q.other&&s.a[q.id+"_o"])v="Otro: "+s.a[q.id+"_o"];if(q.type==="usd"&&v)v="USD "+v;return v||"—"};
+const L="ABCDEFG";
+const hero=`<svg class="hero" viewBox="0 0 480 170" role="img" aria-label="Una casa modular y un auto"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbecec"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><rect x="0" y="0" width="480" height="170" rx="18" fill="url(#g)"/><rect x="24" y="140" width="432" height="8" rx="4" fill="#e7e2e1"/><g><rect x="46" y="62" width="200" height="78" rx="4" fill="#fff" stroke="#1b1a1a" stroke-width="3"/><path d="M36 66 L146 22 L256 66" fill="none" stroke="#c8323c" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><rect x="70" y="84" width="50" height="34" rx="3" fill="#dfeaf3" stroke="#1b1a1a" stroke-width="2.5"/><line x1="95" y1="84" x2="95" y2="118" stroke="#1b1a1a" stroke-width="2"/><rect x="150" y="84" width="30" height="56" rx="3" fill="#c8323c"/><rect x="196" y="84" width="34" height="26" rx="3" fill="#dfeaf3" stroke="#1b1a1a" stroke-width="2.5"/></g><path d="M262 104 l20 -6" stroke="#c8323c" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 8"/><g transform="translate(300 86)"><path d="M6 38 L14 18 Q18 10 28 10 L84 10 Q94 10 100 18 L114 30 Q130 32 132 40 L132 50 L4 50 Z" fill="#1b1a1a"/><path d="M24 16 L36 16 L36 30 L16 30 Z M42 16 L80 16 Q88 16 92 22 L98 30 L42 30 Z" fill="#dfeaf3"/><circle cx="34" cy="52" r="12" fill="#fff" stroke="#1b1a1a" stroke-width="5"/><circle cx="104" cy="52" r="12" fill="#fff" stroke="#1b1a1a" stroke-width="5"/><rect x="120" y="36" width="10" height="5" rx="2" fill="#f6c84c"/></g></svg>`;
+
+function render(){
+  const n=Q.length,i=s.i;
+  prog.style.width=(i<0?0:i>=n?100:Math.round(i/n*100))+"%";
+  count.textContent=i<0?"Inicio":i>=n?"Listo":`${i+1} de ${n}`;
+  if(i<0){
+    app.innerHTML=`<div class="step">${hero}<h1>¿Tu vehículo puede ser parte de pago de tu casa?</h1><p class="hint">Contestá ${n} preguntas cortas tocando las opciones. Te lleva unos 3 minutos y al final nos mandás todo por WhatsApp.</p><div class="note">Ahora en PI aceptamos auto, camioneta o moto como parte de pago de las casas modulares.</div></div>`;
+    foot.innerHTML=`<button class="btn" id="go">Empezar</button>`;
+    document.getElementById("go").onclick=()=>{s.i=0;save();render()};
+    return;
+  }
+  if(i>=n){renderSum();return}
+  const q=Q[i];let body="";
+  if(q.opts){
+    body=`<div class="opts" role="group" aria-label="${esc(q.t)}">`+q.opts.map((o,k)=>`<button class="opt" data-v="${esc(o)}" aria-pressed="${s.a[q.id]===o}"><span class="k">${L[k]}</span>${esc(o)}</button>`).join("")+`</div>`;
+    if(q.other)body+=`<div class="other" ${s.a[q.id]===q.other?"":"hidden"}><input id="oth" placeholder="¿Cuál?" value="${esc(s.a[q.id+"_o"])}" aria-label="Otro tipo de vehículo"></div>`;
+  }else if(q.type==="area"){body=`<textarea id="txt" placeholder="${esc(q.ph)}" aria-label="${esc(q.t)}">${esc(s.a[q.id])}</textarea>`}
+  else if(q.type==="usd"){body=`<div class="pre"><span>USD</span><input id="txt" inputmode="numeric" placeholder="Ej.: 8.000" value="${esc(s.a[q.id])}" aria-label="Valor en dólares"></div>`}
+  else{body=`<input id="txt" placeholder="${esc(q.ph)}" value="${esc(s.a[q.id])}" aria-label="${esc(q.t)}" autocomplete="${q.id==="nombre"?"name":"off"}">`}
+  app.innerHTML=`<div class="step"><p class="sec">${esc(q.sec)}</p><h2>${esc(q.t)}</h2>${q.hint?`<p class="hint">${esc(q.hint)}</p>`:q.opts?`<p class="hint">Tocá una opción.</p>`:`<p class="hint">${q.optional?"Opcional.":"Escribí tu respuesta."}</p>`}${body}</div>`;
+  foot.innerHTML=`<button class="btn ghost" id="back">Atrás</button><button class="btn" id="next">${i===n-1?"Revisar":"Siguiente"}</button>`;
+  const next=document.getElementById("next");
+  const upd=()=>next.setAttribute("aria-disabled",answered(q)?"false":"true");
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{s.a[q.id]=b.dataset.v;save();
+    app.querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    const o=app.querySelector(".other");if(o){o.hidden=b.dataset.v!==q.other;if(!o.hidden)document.getElementById("oth").focus()}
+    upd();if(!q.other||b.dataset.v!==q.other)setTimeout(()=>{if(answered(q)&&s.i===i){s.i++;save();render()}},260)});
+  const t=document.getElementById("txt");if(t){t.oninput=()=>{s.a[q.id]=t.value;save();upd()};t.onkeydown=e=>{if(e.key==="Enter"&&q.type!=="area"&&answered(q)){e.preventDefault();next.click()}};setTimeout(()=>t.focus(),50)}
+  const ot=document.getElementById("oth");if(ot)ot.oninput=()=>{s.a[q.id+"_o"]=ot.value;save();upd()};
+  document.getElementById("back").onclick=()=>{s.i--;save();render()};
+  next.onclick=()=>{if(!answered(q))return;s.i++;save();render()};
+  upd();window.scrollTo(0,0);
+}
+function msg(){
+  let m=`Hola PI! Les mando mis respuestas para tomar mi vehículo como parte de pago de la casa modular:\n\n`;
+  Q.forEach((q,k)=>{if(q.optional&&!s.a[q.id])return;m+=`${k+1}. ${q.t}\n→ ${label(q)}\n`});
+  return m+`\nAhora les mando 4 fotos del vehículo.`;
+}
+function renderSum(){
+  app.innerHTML=`<div class="step"><p class="sec">Último paso</p><h2>¡Listo, ${esc(s.a.nombre||"")}! Revisá tus respuestas</h2><p class="hint">Si algo está mal, tocá “Cambiar”.</p><dl class="sum">`+Q.map((q,k)=>`<div><dt>${esc(q.t)}</dt><dd>${esc(label(q))} <button class="edit" data-k="${k}">Cambiar</button></dd></div>`).join("")+`</dl><div class="note">Después de enviar, mandanos por WhatsApp <b>4 fotos</b> del vehículo: frente, costado, interior y tablero con los kilómetros.</div></div>`;
+  const href="https://wa.me/"+WA+"?text="+encodeURIComponent(msg());
+  foot.innerHTML=`<button class="btn ghost" id="back">Atrás</button><a class="btn" id="send" href="${esc(href)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`;
+  app.querySelectorAll(".edit").forEach(b=>b.onclick=()=>{s.i=+b.dataset.k;save();render()});
+  document.getElementById("back").onclick=()=>{s.i=Q.length-1;save();render()};
+  window.scrollTo(0,0);
+}
+render();
+}
+</script>
+</body>
+</html>
